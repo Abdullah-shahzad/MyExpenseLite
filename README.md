@@ -47,6 +47,8 @@ A clean, modern **expense tracker** app built with **Flutter** — designed to h
 | **Add/Edit Transaction** | Form screen for creating or updating a transaction |
 | **Summary** | Dashboard with balance, totals, category breakdown, and recent activity |
 
+The repository currently includes no app screenshots. The descriptions above reflect the source implementation.
+
 ---
 
 ## 🏗️ Architecture
@@ -67,7 +69,9 @@ lib/
     └── database_service.dart          # Hive database operations
 ```
 
-**State Management:** Provider (`ChangeNotifier`) for managing the transaction list, with `setState` used only for local UI elements (tabs, dropdowns).
+**State Management:** Provider (`ChangeNotifier`) for managing the transaction list, with `setState` used for local UI elements.
+
+Transactions are stored locally in Hive. There is no backend, account login, or cloud-sync implementation included.
 
 ---
 
@@ -75,7 +79,7 @@ lib/
 
 | Technology | Purpose |
 |------------|---------|
-| **Flutter** (3.41.2) | Cross-platform UI framework |
+| **Flutter** | Cross-platform UI framework; use an SDK compatible with the declared Dart constraint |
 | **Dart** (^3.11.0) | Programming language |
 | **Hive** + **Hive Flutter** | Local NoSQL database |
 | **Provider** | State management |
@@ -87,9 +91,11 @@ lib/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Flutter SDK (3.41.2 or later)
-- Dart SDK (^3.11.0)
-- Android Studio / VS Code
+- Flutter SDK bundling Dart compatible with `^3.11.0` (`>=3.11.0 <4.0.0`), as declared in [pubspec.yaml](./pubspec.yaml).
+- [pubspec.lock](./pubspec.lock) also records a Flutter lower bound of `3.38.4`; the bundled Dart version must satisfy the constraint above.
+- A configured target device or emulator. An editor such as Android Studio or VS Code is optional.
+
+Check your local setup with `flutter --version`, `flutter doctor`, and `flutter devices`. Platform folders are included, but their presence is not evidence that every platform has been tested.
 
 ### Installation
 
@@ -101,10 +107,10 @@ cd MyExpenseLite
 # Install dependencies
 flutter pub get
 
-# Generate Hive adapters (if needed)
-dart run build_runner build
+# Hive adapters are already committed. Regenerate only after model changes:
+# dart run build_runner build --delete-conflicting-outputs
 
-# Run the app
+# Run on an available device (use flutter devices to list targets)
 flutter run
 ```
 
@@ -118,23 +124,13 @@ The APK will be generated at `build/app/outputs/flutter-apk/app-release.apk`.
 
 ---
 
-## 📂 Dependencies
+## 📂 Dependencies and verification
 
-```yaml
-dependencies:
-  flutter: sdk
-  cupertino_icons: ^1.0.8
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
-  provider: ^6.1.2
-  intl: ^0.19.0
-  uuid: ^4.5.1
+Use [pubspec.yaml](./pubspec.yaml) for dependency constraints and [pubspec.lock](./pubspec.lock) for resolved versions. The generated Hive adapter is already included at [transaction_model.g.dart](./lib/models/transaction_model.g.dart).
 
-dev_dependencies:
-  flutter_lints: ^6.0.0
-  hive_generator: ^2.0.1
-  build_runner: ^2.4.13
-```
+`test/widget_test.dart` is a smoke-test attempt, not a verified test suite. Its database service is constructed without initializing Hive before the app loads transactions, and its expected app-title text needs review. This documentation update does not change or run the test.
+
+No cloud backup or synchronization is provided. Data persistence refers to the local Hive box.
 
 ---
 
@@ -146,4 +142,4 @@ dev_dependencies:
 
 ## 📄 License
 
-This project is for academic/educational purposes.
+This project is for academic/educational purposes. No license file is currently included.
